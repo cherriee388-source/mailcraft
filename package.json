@@ -1,0 +1,12 @@
+{
+  "name": "mailcraft-cold-email-generator",
+  "version": "1.0.0",
+  "description": "AI-powered cold email generator — freemium SaaS",
+  "main": "api/generate.js",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

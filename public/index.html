@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailCraft — AI Cold Email Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface2: #f0ede6;
+      --ink: #1a1814;
+      --ink2: #6b6457;
+      --ink3: #9e9589;
+      --accent: #c84b2f;
+      --accent2: #e8651a;
+      --border: #ddd9d0;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .logo { font-family: 'Instrument Serif', serif; font-size: 22px; color: var(--ink); }
+    .logo span { color: var(--accent); }
+    .nav-right { display: flex; gap: 10px; align-items: center; }
+    .pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--ink2); }
+    .btn-upgrade {
+      background: var(--accent); color: #fff; border: none; border-radius: 999px;
+      padding: 7px 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-upgrade:hover { opacity: 0.87; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 1rem 2.5rem;
+      max-width: 700px; margin: 0 auto;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: #fff3ef; color: var(--accent);
+      border: 1px solid #f5c4b5;
+      border-radius: 999px; font-size: 12px; font-weight: 500;
+      padding: 4px 14px; margin-bottom: 1.2rem;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .hero h1 em { color: var(--accent); font-style: italic; }
+    .hero p { font-size: 16px; color: var(--ink2); line-height: 1.6; max-width: 480px; margin: 0 auto; }
+
+    /* USAGE COUNTER */
+    .usage-bar {
+      max-width: 700px; margin: 0 auto 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .usage-bar .label { font-size: 13px; color: var(--ink2); }
+    .bar-wrap { flex: 1; background: var(--surface2); border-radius: 999px; height: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 999px; transition: width 0.4s; }
+    .usage-bar .count { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+
+    /* MAIN CARD */
+    .main-card {
+      max-width: 700px; margin: 0 auto 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+    }
+
+    .tabs {
+      display: flex; border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    .tab {
+      flex: 1; padding: 12px; font-size: 13px; font-weight: 500;
+      border: none; background: transparent; cursor: pointer;
+      color: var(--ink3); transition: all 0.15s;
+    }
+    .tab.active { background: var(--surface); color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+    .form-body { padding: 1.5rem; }
+
+    .field { margin-bottom: 1.1rem; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--ink2); margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink);
+      outline: none; transition: border-color 0.15s; resize: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+    .field textarea { min-height: 90px; }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .tone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tone-btn {
+      padding: 8px 10px; border-radius: 8px; font-size: 13px;
+      border: 1px solid var(--border); background: var(--bg);
+      cursor: pointer; color: var(--ink2); transition: all 0.15s; text-align: center;
+    }
+    .tone-btn.sel { background: #fff3ef; border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+    .generate-btn {
+      width: 100%; padding: 13px; border-radius: 10px;
+      background: var(--accent); color: #fff; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+      cursor: pointer; margin-top: 1rem; transition: opacity 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .generate-btn:hover { opacity: 0.88; }
+    .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* SPINNER */
+    .spinner {
+      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* OUTPUT */
+    .output-section {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .output-section.visible { display: block; }
+    .output-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;
+    }
+    .output-header h3 { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .copy-btn {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 14px; font-size: 13px;
+      cursor: pointer; color: var(--ink2); font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { background: var(--border); }
+    .copy-btn.copied { background: #e6f5ee; color: #1a7a45; border-color: #b2dfc5; }
+
+    .subject-line {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
+      font-size: 13px; color: var(--ink2);
+    }
+    .subject-line strong { color: var(--ink); }
+
+    .email-body {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px;
+      font-size: 14px; line-height: 1.8; color: var(--ink);
+      white-space: pre-wrap; min-height: 160px;
+    }
+
+    /* VARIANTS */
+    .variants-row {
+      display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+    }
+    .variant-btn {
+      flex: 1; min-width: 100px;
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--surface2);
+      cursor: pointer; color: var(--ink2); text-align: center;
+      transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+    }
+    .variant-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .variant-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+    /* PAYWALL */
+    .paywall {
+      max-width: 700px; margin: 0 auto 3rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem;
+      text-align: center;
+      display: none;
+    }
+    .paywall.visible { display: block; }
+    .paywall h2 { font-family: 'Instrument Serif', serif; font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .paywall p { font-size: 14px; color: var(--ink2); margin-bottom: 1.5rem; line-height: 1.6; }
+    .price-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 1.5rem; }
+    .price-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem;
+      text-align: left;
+    }
+    .price-card.featured { border-color: var(--accent); background: #fff8f6; }
+    .price-card .plan { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink3); margin-bottom: 6px; }
+    .price-card .amount { font-family: 'Instrument Serif', serif; font-size: 2rem; color: var(--ink); }
+    .price-card .amount span { font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--ink3); }
+    .price-card ul { list-style: none; margin-top: 12px; }
+    .price-card ul li { font-size: 13px; color: var(--ink2); padding: 4px 0; }
+    .price-card ul li::before { content: '✓ '; color: var(--accent); font-weight: 700; }
+    .pay-btn {
+      width: 100%; padding: 13px; border-radius: 10px;
+      background: var(--accent); color: #fff; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+      cursor: pointer; margin-top: 12px; transition: opacity 0.15s;
+    }
+    .pay-btn:hover { opacity: 0.88; }
+
+    /* SOCIAL PROOF */
+    .proof {
+      max-width: 700px; margin: 0 auto 3rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .proof-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem;
+    }
+    .proof-card .stars { color: var(--accent2); font-size: 13px; margin-bottom: 6px; }
+    .proof-card p { font-size: 13px; color: var(--ink2); line-height: 1.5; margin-bottom: 8px; }
+    .proof-card .name { font-size: 12px; font-weight: 500; color: var(--ink3); }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 2rem;
+      font-size: 12px; color: var(--ink3);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .row2 { grid-template-columns: 1fr; }
+      .price-cards { grid-template-columns: 1fr; }
+      .tone-grid { grid-template-columns: repeat(2, 1fr); }
+      nav { padding: 1rem; }
+      .hero { padding: 2rem 1rem 1.5rem; }
+      .form-body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Mail<span>Craft</span></div>
+  <div class="nav-right">
+    <span class="pill" id="nav-usage">3 free today</span>
+    <button class="btn-upgrade" onclick="showPaywall()">Go Pro — ₹99/mo</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">✦ Powered by Claude AI</div>
+  <h1>Cold emails that <em>actually</em><br>get replies</h1>
+  <p>Fill in 4 fields. Get a personalised cold email in seconds. Used by 1,200+ freelancers.</p>
+</div>
+
+<!-- USAGE BAR -->
+<div class="usage-bar" id="usage-bar">
+  <span class="label">Free uses today</span>
+  <div class="bar-wrap"><div class="bar-fill" id="bar-fill" style="width: 0%"></div></div>
+  <span class="count" id="usage-count">0 / 3</span>
+</div>
+
+<!-- MAIN CARD -->
+<div class="main-card">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('write', this)">✍ Write Email</button>
+    <button class="tab" onclick="switchTab('followup', this)">↩ Follow-up</button>
+    <button class="tab" onclick="switchTab('subject', this)">📧 Subject Lines</button>
+  </div>
+
+  <!-- WRITE TAB -->
+  <div id="tab-write" class="form-body">
+    <div class="row2">
+      <div class="field">
+        <label>Your name / company</label>
+        <input type="text" id="sender" placeholder="e.g. Rahul, FreelanceUI" />
+      </div>
+      <div class="field">
+        <label>Your service / skill</label>
+        <input type="text" id="service" placeholder="e.g. Logo design, SEO, App dev" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Who are you emailing?</label>
+      <input type="text" id="recipient" placeholder="e.g. SaaS startup founders in India, local restaurant owners" />
+    </div>
+    <div class="field">
+      <label>Their pain point / what you solve</label>
+      <textarea id="pain" placeholder="e.g. They spend hours writing content but get low engagement. I can write SEO blogs that rank on Google."></textarea>
+    </div>
+    <div class="field">
+      <label>Tone</label>
+      <div class="tone-grid">
+        <button class="tone-btn sel" onclick="selectTone(this, 'professional')">💼 Professional</button>
+        <button class="tone-btn" onclick="selectTone(this, 'friendly')">😊 Friendly</button>
+        <button class="tone-btn" onclick="selectTone(this, 'bold')">🔥 Bold & Direct</button>
+        <button class="tone-btn" onclick="selectTone(this, 'storytelling')">📖 Story-driven</button>
+        <button class="tone-btn" onclick="selectTone(this, 'curious')">🤔 Curious</button>
+        <button class="tone-btn" onclick="selectTone(this, 'short')">⚡ Ultra-short</button>
+      </div>
+    </div>
+    <button class="generate-btn" id="gen-btn" onclick="generateEmail()">
+      <span id="btn-text">Generate Email</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+  </div>
+
+  <!-- FOLLOW-UP TAB -->
+  <div id="tab-followup" class="form-body" style="display:none">
+    <div class="field">
+      <label>Paste your original cold email</label>
+      <textarea id="original-email" placeholder="Paste the email you already sent..." style="min-height:120px"></textarea>
+    </div>
+    <div class="field">
+      <label>Days since you sent it</label>
+      <input type="number" id="days-since" placeholder="e.g. 5" min="1" max="30" />
+    </div>
+    <div class="field">
+      <label>Follow-up style</label>
+      <div class="tone-grid">
+        <button class="tone-btn sel" onclick="selectTone(this, 'gentle')">🕊 Gentle nudge</button>
+        <button class="tone-btn" onclick="selectTone(this, 'value-add')">💡 Add value</button>
+        <button class="tone-btn" onclick="selectTone(this, 'breakup')">👋 Break-up email</button>
+      </div>
+    </div>
+    <button class="generate-btn" onclick="generateFollowup()">
+      <span>Generate Follow-up</span>
+    </button>
+  </div>
+
+  <!-- SUBJECT LINES TAB -->
+  <div id="tab-subject" class="form-body" style="display:none">
+    <div class="field">
+      <label>What's your email about?</label>
+      <textarea id="subject-desc" placeholder="e.g. I offer web design services to restaurant owners who have no website or a very outdated one"></textarea>
+    </div>
+    <button class="generate-btn" onclick="generateSubjects()">
+      <span>Generate 5 Subject Lines</span>
+    </button>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-section" id="output-section">
+    <div class="output-header">
+      <h3>Your email</h3>
+      <button class="copy-btn" id="copy-btn" onclick="copyEmail()">Copy email</button>
+    </div>
+    <div class="subject-line" id="output-subject" style="display:none">
+      <strong>Subject:</strong> <span id="subject-text"></span>
+    </div>
+    <div class="email-body" id="email-body"></div>
+    <div class="variants-row" id="variants-row"></div>
+  </div>
+</div>
+
+<!-- PAYWALL -->
+<div class="paywall" id="paywall">
+  <h2>You've used your 3 free emails today 🎉</h2>
+  <p>Upgrade to MailCraft Pro for unlimited emails, follow-ups, subject line generator, and priority AI speed.</p>
+  <div class="price-cards">
+    <div class="price-card">
+      <div class="plan">Free</div>
+      <div class="amount">₹0 <span>forever</span></div>
+      <ul>
+        <li>3 emails per day</li>
+        <li>All tones</li>
+        <li>Copy to clipboard</li>
+      </ul>
+    </div>
+    <div class="price-card featured">
+      <div class="plan">Pro ⭐</div>
+      <div class="amount">₹99 <span>/ month</span></div>
+      <ul>
+        <li>Unlimited emails</li>
+        <li>Follow-up generator</li>
+        <li>5 subject line variants</li>
+        <li>Export as PDF</li>
+        <li>Priority AI speed</li>
+      </ul>
+      <button class="pay-btn" onclick="openRazorpay()">Upgrade for ₹99/mo</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIAL PROOF -->
+<div class="proof">
+  <div class="proof-card">
+    <div class="stars">★★★★★</div>
+    <p>"Got 3 replies on the first day I used this. My old emails had zero response."</p>
+    <div class="name">— Arjun S., Freelance Dev, Pune</div>
+  </div>
+  <div class="proof-card">
+    <div class="stars">★★★★★</div>
+    <p>"Finally emails that don't sound like a robot wrote them. Perfect for my agency."</p>
+    <div class="name">— Priya M., Digital Agency, Delhi</div>
+  </div>
+  <div class="proof-card">
+    <div class="stars">★★★★★</div>
+    <p>"The follow-up generator alone is worth the ₹99. Closed 2 clients this month."</p>
+    <div class="name">— Rohan K., SEO Freelancer</div>
+  </div>
+</div>
+
+<footer>
+  © 2025 MailCraft · Made in India 🇮🇳 · <a href="mailto:support@mailcraft.in" style="color:inherit">support@mailcraft.in</a>
+</footer>
+
+<script>
+  // ─── STATE ───────────────────────────────────────────
+  let selectedTone = 'professional';
+  let currentTab = 'write';
+  let emailVariants = [];
+  let activeVariant = 0;
+
+  const FREE_LIMIT = 3;
+  let usedToday = parseInt(localStorage.getItem('mc_used_' + today()) || '0');
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function updateUsageUI() {
+    const pct = (usedToday / FREE_LIMIT) * 100;
+    document.getElementById('bar-fill').style.width = Math.min(pct, 100) + '%';
+    document.getElementById('usage-count').textContent = usedToday + ' / ' + FREE_LIMIT;
+    document.getElementById('nav-usage').textContent = (FREE_LIMIT - usedToday) + ' free today';
+  }
+
+  updateUsageUI();
+
+  // ─── TABS ─────────────────────────────────────────────
+  function switchTab(tab, el) {
+    currentTab = tab;
+    ['write','followup','subject'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+    });
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    hideOutput();
+  }
+
+  // ─── TONE ─────────────────────────────────────────────
+  function selectTone(el, tone) {
+    el.closest('.tone-grid').querySelectorAll('.tone-btn').forEach(b => b.classList.remove('sel'));
+    el.classList.add('sel');
+    selectedTone = tone;
+  }
+
+  // ─── CHECK LIMIT ──────────────────────────────────────
+  function checkLimit() {
+    if (usedToday >= FREE_LIMIT) {
+      showPaywall();
+      return false;
+    }
+    return true;
+  }
+
+  function incrementUsage() {
+    usedToday++;
+    localStorage.setItem('mc_used_' + today(), usedToday);
+    updateUsageUI();
+  }
+
+  // ─── GENERATE EMAIL ───────────────────────────────────
+  async function generateEmail() {
+    if (!checkLimit()) return;
+
+    const sender   = document.getElementById('sender').value.trim();
+    const service  = document.getElementById('service').value.trim();
+    const recipient= document.getElementById('recipient').value.trim();
+    const pain     = document.getElementById('pain').value.trim();
+
+    if (!sender || !service || !recipient || !pain) {
+      alert('Please fill in all 4 fields before generating.');
+      return;
+    }
+
+    setLoading(true);
+
+    const prompt = `You are an expert cold email copywriter.
+Write a cold email with the following details:
+- Sender: ${sender}
+- Service offered: ${service}
+- Target recipient: ${recipient}
+- Pain point being solved: ${pain}
+- Tone: ${selectedTone}
+
+Return ONLY a JSON object in this exact format, no markdown:
+{
+  "subject": "The email subject line",
+  "body": "The full email body with proper line breaks. Use \\n for line breaks."
+}
+
+Rules:
+- Subject should be intriguing, under 9 words, not salesy
+- Email under 150 words
+- No generic opener like "I hope this email finds you well"
+- End with a soft CTA, one clear next step
+- Sound human, not AI-generated`;
+
+    try {
+      const res = await callClaude(prompt);
+      const clean = res.replace(/```json|```/g, '').trim();
+      const data = JSON.parse(clean);
+
+      showOutput(data.subject, data.body, 'Email generated');
+      incrementUsage();
+
+      // generate 2 more variants in background
+      generateVariants(sender, service, recipient, pain);
+
+    } catch(e) {
+      alert('Generation failed. Please try again.');
+      console.error(e);
+    }
+
+    setLoading(false);
+  }
+
+  // ─── FOLLOW-UP ────────────────────────────────────────
+  async function generateFollowup() {
+    if (!checkLimit()) return;
+
+    const original = document.getElementById('original-email').value.trim();
+    const days     = document.getElementById('days-since').value.trim();
+
+    if (!original || !days) {
+      alert('Please fill in both fields.');
+      return;
+    }
+
+    setLoading(true);
+
+    const prompt = `Write a follow-up email for this cold email that was sent ${days} days ago with no reply.
+Original email:
+${original}
+
+Follow-up style: ${selectedTone}
+
+Return ONLY JSON:
+{
+  "subject": "Re: [original subject or a new hook]",
+  "body": "Follow-up email body with \\n line breaks, under 100 words"
+}`;
+
+    try {
+      const res = await callClaude(prompt);
+      const clean = res.replace(/```json|```/g, '').trim();
+      const data = JSON.parse(clean);
+      showOutput(data.subject, data.body, 'Follow-up generated');
+      incrementUsage();
+    } catch(e) {
+      alert('Generation failed. Please try again.');
+    }
+
+    setLoading(false);
+  }
+
+  // ─── SUBJECT LINES ────────────────────────────────────
+  async function generateSubjects() {
+    if (!checkLimit()) return;
+
+    const desc = document.getElementById('subject-desc').value.trim();
+    if (!desc) { alert('Describe your email first.'); return; }
+
+    setLoading(true);
+
+    const prompt = `Generate 5 cold email subject lines for:
+${desc}
+
+Rules: Each must be under 8 words, curiosity-driven, not spammy, not ALL CAPS.
+Return ONLY a JSON array: ["subject 1", "subject 2", "subject 3", "subject 4", "subject 5"]`;
+
+    try {
+      const res = await callClaude(prompt);
+      const clean = res.replace(/```json|```/g, '').trim();
+      const subjects = JSON.parse(clean);
+
+      const body = subjects.map((s, i) => `${i+1}. ${s}`).join('\n');
+      showOutput(null, body, '5 subject lines');
+      incrementUsage();
+    } catch(e) {
+      alert('Generation failed. Please try again.');
+    }
+
+    setLoading(false);
+  }
+
+  // ─── VARIANTS ─────────────────────────────────────────
+  async function generateVariants(sender, service, recipient, pain) {
+    const tones = ['friendly', 'bold'];
+    emailVariants = [{ label: selectedTone, idx: 0 }];
+
+    for (const tone of tones) {
+      const prompt = `Write a cold email:
+Sender: ${sender}, Service: ${service}, Recipient: ${recipient}, Pain: ${pain}, Tone: ${tone}
+Return ONLY JSON: {"subject":"...","body":"..."}`;
+
+      try {
+        const res = await callClaude(prompt);
+        const clean = res.replace(/```json|```/g, '').trim();
+        const data = JSON.parse(clean);
+        emailVariants.push({ label: tone, subject: data.subject, body: data.body });
+      } catch(e) {}
+    }
+
+    if (emailVariants.length > 1) renderVariantBtns();
+  }
+
+  function renderVariantBtns() {
+    const row = document.getElementById('variants-row');
+    row.innerHTML = '<span style="font-size:12px;color:var(--ink3);align-self:center">Try variant:</span>';
+    emailVariants.slice(1).forEach((v, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'variant-btn';
+      btn.textContent = v.label;
+      btn.onclick = () => {
+        document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('subject-text').textContent = v.subject;
+        document.getElementById('email-body').textContent = v.body;
+      };
+      row.appendChild(btn);
+    });
+  }
+
+  // ─── UI HELPERS ───────────────────────────────────────
+  function showOutput(subject, body, label) {
+    const sec = document.getElementById('output-section');
+    sec.classList.add('visible');
+
+    const subjEl = document.getElementById('output-subject');
+    if (subject) {
+      subjEl.style.display = 'block';
+      document.getElementById('subject-text').textContent = subject;
+    } else {
+      subjEl.style.display = 'none';
+    }
+
+    document.getElementById('email-body').textContent = body;
+    document.getElementById('variants-row').innerHTML = '';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function hideOutput() {
+    document.getElementById('output-section').classList.remove('visible');
+  }
+
+  function setLoading(on) {
+    const btn = document.getElementById('gen-btn');
+    const txt = document.getElementById('btn-text');
+    const sp  = document.getElementById('spinner');
+    if (btn) {
+      btn.disabled = on;
+      if (txt) txt.textContent = on ? 'Generating…' : 'Generate Email';
+      if (sp) sp.style.display = on ? 'block' : 'none';
+    }
+  }
+
+  function copyEmail() {
+    const subj = document.getElementById('subject-text').textContent;
+    const body = document.getElementById('email-body').textContent;
+    const full = subj ? `Subject: ${subj}\n\n${body}` : body;
+    navigator.clipboard.writeText(full).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy email'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function showPaywall() {
+    document.getElementById('paywall').classList.add('visible');
+    document.getElementById('paywall').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ─── RAZORPAY ─────────────────────────────────────────
+  function openRazorpay() {
+    // Replace with your actual Razorpay key and order creation endpoint
+    alert('Payment integration: Add your Razorpay key in api/create-order.js\nSee the setup guide for instructions.');
+  }
+
+  // ─── CLAUDE API CALL ──────────────────────────────────
+  async function callClaude(prompt) {
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error || 'API error');
+    }
+
+    const data = await response.json();
+    return data.result;
+  }
+</script>
+
+</body>
+</html>
